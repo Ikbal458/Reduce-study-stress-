@@ -1,0 +1,1195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calm Study Check</title>
+<meta name="claude:search" content="A study stress toolkit with three tabs. A ten-question check-in shows a stress level and the main sources of stress with tailored tips. A practice tab has seven short games and exercises with animation and synthesized sound: breathing guide, 5-4-3-2-1 grounding, worry release, focus sequence, thought flip, focus garden timer and body release. A toolkit tab holds a tips library, study methods and a daily plan. Calm teal look, similar to a wellbeing or mindfulness app.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: one centered column. Header with progress chips, three tabs, then the active view. Soft drifting color behind everything. */
+:root {
+  --bg: #EDF3F3;
+  --surface: #FFFFFF;
+  --fg: #13262A;
+  --muted: #52666A;
+  --line: #D3E0E1;
+  --accent: #1B7A73;
+  --accent-ink: #FFFFFF;
+  --accent-soft: #D7ECE9;
+  --bar: #BFD3D4;
+  --warm: #E0A04A;
+  --warm-soft: #F7E3C2;
+  --warm-ink: #6B4310;
+  --good: #23805A;
+  --bad: #B4513F;
+  --glow: rgba(27, 122, 115, 0.3);
+  --shadow: rgba(19, 38, 42, 0.35);
+  --font-display: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0C1617;
+    --surface: #142224;
+    --fg: #E3EFEF;
+    --muted: #9BB2B4;
+    --line: #243538;
+    --accent: #5CC6BA;
+    --accent-ink: #06201D;
+    --accent-soft: #17352F;
+    --bar: #2B4043;
+    --warm: #E8B05F;
+    --warm-soft: #3A2D18;
+    --warm-ink: #3A2406;
+    --good: #6CD39B;
+    --bad: #E58C7B;
+    --glow: rgba(92, 198, 186, 0.28);
+    --shadow: rgba(0, 0, 0, 0.6);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0C1617;
+  --surface: #142224;
+  --fg: #E3EFEF;
+  --muted: #9BB2B4;
+  --line: #243538;
+  --accent: #5CC6BA;
+  --accent-ink: #06201D;
+  --accent-soft: #17352F;
+  --bar: #2B4043;
+  --warm: #E8B05F;
+  --warm-soft: #3A2D18;
+  --warm-ink: #3A2406;
+  --good: #6CD39B;
+  --bad: #E58C7B;
+  --glow: rgba(92, 198, 186, 0.28);
+  --shadow: rgba(0, 0, 0, 0.6);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+  padding-block: 24px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.2; text-wrap: balance; margin: 0; }
+h1 { font-size: 1.9rem; font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 1.3rem; font-weight: 700; }
+h3 { font-size: 1.1rem; font-weight: 700; }
+p { margin: 0; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.label { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.note { color: var(--muted); max-width: 56ch; font-size: 0.95rem; }
+.muted-sm { color: var(--muted); font-size: 0.85rem; }
+
+/* Drifting background */
+.bg { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+.bg i { position: absolute; border-radius: 50%; filter: blur(70px); opacity: 0.65; animation: drift 24s ease-in-out infinite alternate; }
+.bg i:nth-child(1) { width: 46vmax; height: 46vmax; left: -14vmax; top: -12vmax; background: var(--accent-soft); }
+.bg i:nth-child(2) { width: 34vmax; height: 34vmax; right: -12vmax; top: 32vh; background: var(--warm-soft); animation-duration: 31s; }
+.bg i:nth-child(3) { width: 40vmax; height: 40vmax; left: 18vw; bottom: -22vmax; background: var(--accent-soft); animation-duration: 27s; animation-delay: -8s; }
+@keyframes drift { to { transform: translate(7vmax, 5vmax) scale(1.12); } }
+
+.wrap { position: relative; z-index: 1; max-width: 760px; margin: 0 auto; min-width: 0; }
+
+/* Header */
+.top { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 14px; margin-bottom: 18px; }
+.brand { display: flex; flex-direction: column; gap: 6px; }
+.hud { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.chip { font-size: 0.8rem; padding: 6px 12px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); color: var(--muted); font-variant-numeric: tabular-nums; }
+.chip b { color: var(--fg); font-weight: 600; }
+.bump { animation: bump 0.5s ease; }
+@keyframes bump { 40% { transform: scale(1.14); } }
+.icon-btn { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); display: grid; place-items: center; color: var(--muted); transition: color 0.2s, border-color 0.2s; }
+.icon-btn[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
+.icon-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+.tabs { display: flex; gap: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 5px; margin-bottom: 20px; }
+.tabs a { flex: 1; text-align: center; padding: 10px 6px; border-radius: 8px; color: var(--muted); text-decoration: none; font-weight: 600; font-size: 0.92rem; transition: background 0.2s, color 0.2s; }
+.tabs a:hover { color: var(--fg); }
+.tabs a[aria-current="page"] { background: var(--accent); color: var(--accent-ink); }
+
+.view { display: flex; flex-direction: column; gap: 20px; animation: viewIn 0.45s ease; }
+.view[hidden] { display: none; }
+@keyframes viewIn { from { opacity: 0; transform: translateY(10px); } }
+
+/* Shared */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+.btn { background: var(--accent); color: var(--accent-ink); border: none; border-radius: 10px; padding: 12px 20px; font-weight: 600; transition: filter 0.15s, transform 0.15s; }
+.btn:hover { filter: brightness(1.08); }
+.btn:active { transform: scale(0.97); }
+.btn.secondary { background: var(--accent-soft); color: var(--fg); }
+.btn.small { padding: 7px 12px; font-size: 0.85rem; border-radius: 8px; }
+.ghost { background: none; border: none; color: var(--muted); padding: 8px 4px; font-size: 0.9rem; }
+.ghost:hover { color: var(--fg); }
+.ghost[hidden] { display: none; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.center { display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
+.divider { border: none; border-top: 1px solid var(--line); margin: 0; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.seg button { background: var(--bg); border: 1.5px solid var(--line); border-radius: 999px; padding: 6px 14px; font-size: 0.85rem; transition: all 0.15s; }
+.seg button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 20px); opacity: 0; background: var(--fg); color: var(--bg); padding: 10px 18px; border-radius: 999px; font-size: 0.9rem; pointer-events: none; transition: opacity 0.25s, transform 0.25s; z-index: 60; max-width: calc(100vw - 32px); text-align: center; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.spark { position: fixed; width: 8px; height: 8px; border-radius: 50%; pointer-events: none; z-index: 50; }
+
+/* Check-in */
+.progress { display: flex; flex-direction: column; gap: 8px; }
+.progress-top { display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.track { height: 6px; border-radius: 3px; background: var(--bar); overflow: hidden; }
+.fill { height: 100%; background: var(--accent); width: 0; transition: width 0.4s ease; }
+.qbox { display: flex; flex-direction: column; gap: 16px; animation: qin 0.35s ease; }
+@keyframes qin { from { opacity: 0; transform: translateX(16px); } }
+.question { font-family: var(--font-display); font-size: 1.3rem; font-weight: 700; line-height: 1.3; text-wrap: balance; }
+.options { display: flex; flex-direction: column; gap: 10px; }
+.opt { text-align: left; width: 100%; background: var(--bg); border: 1.5px solid var(--line); border-radius: 10px; padding: 14px 16px; line-height: 1.4; transition: border-color 0.15s, background 0.15s, transform 0.15s; }
+.opt:hover { border-color: var(--accent); transform: translateX(3px); }
+.opt[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.nav { display: flex; justify-content: space-between; align-items: center; min-height: 40px; }
+.results { display: flex; flex-direction: column; gap: 26px; }
+.results[hidden] { display: none; }
+.res-top { flex-direction: row; align-items: center; gap: 22px; flex-wrap: wrap; }
+.gauge { position: relative; width: 140px; height: 140px; flex: none; }
+.gauge svg { width: 140px; height: 140px; }
+.g-bg { fill: none; stroke: var(--bar); stroke-width: 10; }
+.g-fg { fill: none; stroke: var(--accent); stroke-width: 10; stroke-linecap: round; stroke-dasharray: 364.4; stroke-dashoffset: 364.4; transition: stroke-dashoffset 1.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.g-fg.hot { stroke: var(--warm); }
+.g-c { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; line-height: 1.2; }
+.g-c b { font-family: var(--font-display); font-size: 1.25rem; }
+.g-c span { font-size: 0.72rem; color: var(--muted); }
+.res-text { display: flex; flex-direction: column; gap: 8px; flex: 1 1 240px; min-width: 0; }
+.breakdown { display: flex; flex-direction: column; gap: 12px; }
+.row { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr) 2.5rem; gap: 12px; align-items: center; font-size: 0.9rem; }
+.row .bar { height: 10px; background: var(--bar); border-radius: 5px; overflow: hidden; }
+.row .bar span { display: block; height: 100%; width: 0; background: var(--muted); opacity: 0.55; border-radius: 5px; transition: width 1s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.row.top .bar span { background: var(--accent); opacity: 1; }
+.go .bar span { width: var(--w); }
+.row .n { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+.row.top .name { font-weight: 600; }
+@media (max-width: 480px) {
+  .row { grid-template-columns: minmax(0, 1fr) 2.5rem; }
+  .row .bar { grid-column: 1 / -1; grid-row: 2; }
+  .row .n { grid-row: 1; grid-column: 2; }
+}
+.plan { display: flex; flex-direction: column; gap: 12px; }
+.first { background: var(--accent-soft); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.first strong { font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.tips { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.tips li { display: flex; gap: 10px; align-items: flex-start; justify-content: space-between; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); animation: qin 0.4s ease backwards; }
+.tips li span { min-width: 0; }
+.addbtn { flex: none; border: 1.5px solid var(--accent); color: var(--accent); background: none; border-radius: 8px; padding: 3px 10px; font-size: 0.8rem; font-weight: 600; transition: all 0.15s; }
+.addbtn:hover, .addbtn.done { background: var(--accent); color: var(--accent-ink); }
+.recs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 10px; }
+.rec { text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; transition: transform 0.2s, border-color 0.2s; }
+.rec:hover { transform: translateY(-3px); border-color: var(--accent); }
+.rec b { font-family: var(--font-display); }
+.rec span { font-size: 0.82rem; color: var(--muted); }
+.support { background: var(--warm-soft); border-radius: 10px; padding: 14px 16px; font-size: 0.92rem; }
+
+/* Practice */
+.games { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 14px; }
+.gcard { text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 8px; transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s; animation: qin 0.5s ease backwards; }
+.gcard:hover { transform: translateY(-4px); border-color: var(--accent); box-shadow: 0 12px 28px -14px var(--shadow); }
+.gicon { width: 44px; height: 44px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; }
+.gicon svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.gcard p { color: var(--muted); font-size: 0.9rem; }
+.gtag { font-size: 0.75rem; font-weight: 600; color: var(--accent); letter-spacing: 0.04em; }
+.gpanel { display: flex; flex-direction: column; gap: 18px; }
+.gpanel[hidden], #gameMenu[hidden] { display: none; }
+.ghead { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.gbody { min-height: 320px; justify-content: center; }
+.orb-wrap { position: relative; width: 210px; height: 210px; display: grid; place-items: center; }
+.ring { position: absolute; inset: 14px; border-radius: 50%; border: 2px solid var(--accent); opacity: 0; }
+.running .ring { animation: ripple 3.2s ease-out infinite; }
+.running .ring:nth-of-type(2) { animation-delay: 1.6s; }
+@keyframes ripple { from { transform: scale(0.8); opacity: 0.5; } to { transform: scale(1.35); opacity: 0; } }
+.orb2 { width: 170px; height: 170px; border-radius: 50%; background: var(--accent-soft); border: 2px solid var(--accent); box-shadow: 0 0 44px var(--glow); display: grid; place-items: center; transform: scale(0.55); transition-property: transform; transition-timing-function: ease-in-out; transition-duration: 1s; padding: 10px; }
+.orb2 span { font-family: var(--font-display); font-weight: 700; font-size: 1rem; text-align: center; line-height: 1.2; }
+.pdots { display: flex; gap: 6px; justify-content: center; }
+.pdots i { width: 9px; height: 9px; border-radius: 50%; background: var(--bar); transition: background 0.3s, transform 0.3s; }
+.pdots i.on { background: var(--accent); transform: scale(1.2); }
+.dots { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
+.dot { width: 58px; height: 58px; border-radius: 50%; border: 2px solid var(--line); background: var(--bg); display: grid; place-items: center; transition: all 0.25s; color: transparent; }
+.dot svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.dot:hover { border-color: var(--accent); }
+.dot.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); transform: scale(1.1); }
+.worry { width: 100%; max-width: 460px; margin: 0 auto; }
+.worry textarea, .worry input { width: 100%; font: inherit; color: var(--fg); background: var(--bg); border: 1.5px solid var(--line); border-radius: 10px; padding: 12px 14px; resize: none; }
+.worry textarea:focus, .worry input:focus { outline: none; border-color: var(--accent); }
+.stage { position: relative; width: 100%; height: 190px; display: grid; place-items: center; overflow: hidden; }
+.worry-text { max-width: 90%; background: var(--accent-soft); padding: 14px 18px; border-radius: 14px; overflow-wrap: anywhere; animation: away 3s ease-in forwards; }
+@keyframes away { 25% { transform: translateY(-6px); } to { transform: translateY(-150px) scale(0.85); opacity: 0; filter: blur(8px); } }
+.seqgrid { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 12px; width: 100%; max-width: 420px; }
+.bub { aspect-ratio: 1; border-radius: 50%; border: 2px solid var(--accent); background: var(--accent-soft); font-family: var(--font-display); font-weight: 700; font-size: 1.3rem; translate: var(--dx) var(--dy); animation: bob 4s ease-in-out infinite; animation-delay: var(--dl); transition: transform 0.3s, opacity 0.3s, filter 0.3s; }
+@keyframes bob { 50% { transform: translateY(-7px); } }
+.bub.gone { animation: none; transform: scale(0); opacity: 0; pointer-events: none; }
+.bub.shake { animation: shake 0.3s; border-color: var(--bad); }
+@keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.seqgrid.idle .bub { color: transparent; filter: blur(4px); pointer-events: none; }
+.stat { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
+.stat b { font-family: var(--font-display); font-size: 1.2rem; }
+.thought { font-family: var(--font-display); font-size: 1.2rem; font-weight: 700; background: var(--warm-soft); border-radius: 12px; padding: 16px 18px; width: 100%; text-wrap: balance; }
+.fopts { display: flex; flex-direction: column; gap: 10px; width: 100%; text-align: left; }
+.fopts .opt.good { border-color: var(--good); background: var(--accent-soft); }
+.fopts .opt.bad { border-color: var(--bad); background: var(--warm-soft); }
+.fopts .opt:disabled { cursor: default; transform: none; }
+.explain { background: var(--accent-soft); border-radius: 10px; padding: 12px 14px; width: 100%; text-align: left; font-size: 0.92rem; animation: qin 0.3s ease; }
+.plant { width: 170px; height: 200px; display: block; }
+.plant .lf, .plant .bloom { transition: transform 0.7s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.plant #stem { transition: stroke-dashoffset 0.4s linear; }
+.timer { font-family: var(--font-display); font-size: 2.4rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.garden { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; }
+.garden svg { width: 26px; height: 30px; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+
+/* Toolkit */
+.tipcard { background: var(--accent-soft); border-radius: 14px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+.tipcard p { font-family: var(--font-display); font-size: 1.15rem; font-weight: 500; line-height: 1.4; animation: qin 0.3s ease; }
+.plist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.plist li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); animation: qin 0.3s ease; }
+.plist input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent); flex: none; }
+.plist label { flex: 1; min-width: 0; overflow-wrap: anywhere; cursor: pointer; }
+.plist li.done label { text-decoration: line-through; color: var(--muted); }
+.plist .x { background: none; border: none; color: var(--muted); font-size: 1.1rem; padding: 2px 6px; }
+.addrow { display: flex; gap: 8px; }
+.addrow input { flex: 1; min-width: 0; font: inherit; color: var(--fg); background: var(--bg); border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.addrow input:focus { outline: none; border-color: var(--accent); }
+.methods { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; }
+.method { border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.method p { color: var(--muted); font-size: 0.9rem; }
+.pbar { height: 8px; border-radius: 4px; background: var(--bar); overflow: hidden; }
+.pbar span { display: block; height: 100%; background: var(--accent); width: 0; transition: width 0.5s ease; }
+.foot { text-align: center; font-size: 0.82rem; color: var(--muted); max-width: 60ch; margin: 8px auto 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+</style>
+</head>
+<body>
+
+
+<div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <span class="label">Study stress toolkit</span>
+      <h1>Calm Study Check</h1>
+    </div>
+    <div class="hud">
+      <span class="chip">Streak <b id="streakV">0 days</b></span>
+      <span class="chip" id="ptsChip">Calm points <b id="ptsV">0</b></span>
+      <button class="icon-btn" id="sndBtn" type="button" aria-pressed="true" aria-label="Sound effects" title="Sound effects">
+        <svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+      </button>
+      <button class="icon-btn" id="ambBtn" type="button" aria-pressed="false" aria-label="Calm background sound" title="Calm background sound">
+        <svg viewBox="0 0 24 24"><path d="M2 12c2-5 4-5 6 0s4 5 6 0 4-5 6 0 1 3 2 3"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <nav class="tabs" aria-label="Sections">
+    <a href="#check" data-tab="check">Check-in</a>
+    <a href="#practice" data-tab="practice">Practice</a>
+    <a href="#toolkit" data-tab="toolkit">Toolkit</a>
+  </nav>
+
+  <!-- CHECK-IN -->
+  <main id="view-check" class="view">
+    <section id="quiz" class="card" aria-live="polite">
+      <div class="progress">
+        <div class="progress-top"><span id="count">Question 1 of 10</span><span id="pct">0%</span></div>
+        <div class="track"><div class="fill" id="fill"></div></div>
+      </div>
+      <div class="qbox" id="qbox">
+        <h2 class="question" id="q"></h2>
+        <div class="options" id="opts"></div>
+      </div>
+      <div class="nav"><button class="ghost" id="back" type="button">Back</button></div>
+    </section>
+    <section id="results" class="results" hidden></section>
+  </main>
+
+  <!-- PRACTICE -->
+  <section id="view-practice" class="view" hidden>
+    <div id="gameMenu" style="display:flex;flex-direction:column;gap:18px">
+      <p class="note">Short exercises you can do between study blocks. Each one you finish earns calm points and builds your streak. Turn on sound for soft cues, or use the wave button for a gentle background tone.</p>
+      <div class="games" id="games"></div>
+    </div>
+    <div id="gamePanel" class="gpanel" hidden>
+      <div class="ghead">
+        <button class="ghost" id="gBack" type="button">&larr; All practices</button>
+        <h2 id="gTitle"></h2>
+      </div>
+      <div class="card center gbody" id="gBody"></div>
+    </div>
+  </section>
+
+  <!-- TOOLKIT -->
+  <section id="view-toolkit" class="view" hidden>
+    <div class="tipcard">
+      <span class="label">Try this now</span>
+      <p id="randTip"></p>
+      <div class="actions">
+        <button class="btn small" id="shuf" type="button">Another idea</button>
+        <button class="btn small secondary" id="randAdd" type="button">Add to my plan</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="toolbar">
+        <h2>Today's plan</h2>
+        <span class="muted-sm" id="planCount"></span>
+      </div>
+      <div class="pbar"><span id="planBar"></span></div>
+      <ul class="plist" id="planList"></ul>
+      <form class="addrow" id="planForm">
+        <input id="planIn" type="text" maxlength="120" placeholder="Add one small step for today" aria-label="New plan item">
+        <button class="btn small" type="submit">Add</button>
+      </form>
+      <div><button class="ghost" id="planClear" type="button">Clear finished</button></div>
+    </div>
+
+    <div class="plan">
+      <h2>Tips library</h2>
+      <div class="seg" id="tipSeg" style="justify-content:flex-start"></div>
+      <ul class="tips" id="tipList"></ul>
+    </div>
+
+    <div class="plan">
+      <h2>Study methods that lower pressure</h2>
+      <div class="methods" id="methods"></div>
+    </div>
+
+    <p class="support">If stress has stayed heavy for weeks, or it affects your sleep, appetite or mood, talk to a counselor, a doctor or someone you trust. You do not need to wait until it gets worse.</p>
+  </section>
+
+  <p class="foot">Calm Study Check is a self-reflection and practice tool, not a medical test or treatment. Your points, plan and best scores are kept only in this browser.</p>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  var rand = function (a, b) { return a + Math.random() * (b - a); };
+  var shuffle = function (a) {
+    a = a.slice();
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  };
+  function h(tag, props) {
+    var e = document.createElement(tag);
+    if (props) {
+      Object.keys(props).forEach(function (k) {
+        var v = props[k];
+        if (k === "class") e.className = v;
+        else if (k === "text") e.textContent = v;
+        else if (k === "html") e.innerHTML = v;
+        else if (k.indexOf("on") === 0) e.addEventListener(k.slice(2), v);
+        else if (v === true) e.setAttribute(k, "");
+        else if (v !== false && v != null) e.setAttribute(k, v);
+      });
+    }
+    for (var i = 2; i < arguments.length; i++) {
+      var kids = [].concat(arguments[i]);
+      kids.forEach(function (c) { if (c == null || c === false) return; e.append(c.nodeType ? c : document.createTextNode(c)); });
+    }
+    return e;
+  }
+
+  /* ---------- Storage ---------- */
+  var S = { days: [], points: 0, best: {}, garden: 0, plan: [], top: [], sound: true };
+  try { var raw = localStorage.getItem("csc2"); if (raw) Object.assign(S, JSON.parse(raw)); } catch (e) {}
+  function save() { try { localStorage.setItem("csc2", JSON.stringify(S)); } catch (e) {} }
+  function dkey(d) { return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
+  function streak() {
+    var set = {}; S.days.forEach(function (k) { set[k] = 1; });
+    var d = new Date(), n = 0;
+    if (!set[dkey(d)]) d.setDate(d.getDate() - 1);
+    while (set[dkey(d)]) { n++; d.setDate(d.getDate() - 1); }
+    return n;
+  }
+  function updateHud(bump) {
+    var s = streak();
+    $("#streakV").textContent = s + (s === 1 ? " day" : " days");
+    $("#ptsV").textContent = S.points;
+    if (bump) { var c = $("#ptsChip"); c.classList.remove("bump"); void c.offsetWidth; c.classList.add("bump"); }
+  }
+  var tt;
+  function toast(msg) {
+    var t = $("#toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(tt); tt = setTimeout(function () { t.classList.remove("show"); }, 1900);
+  }
+  function award(n) {
+    S.points += n;
+    var k = dkey(new Date());
+    if (S.days.indexOf(k) < 0) { S.days.push(k); S.days = S.days.slice(-120); }
+    save(); updateHud(true); toast("+" + n + " calm points");
+  }
+  function burst(target, n) {
+    if (reduce) return;
+    var x, y;
+    if (target && target.getBoundingClientRect) { var r = target.getBoundingClientRect(); x = r.left + r.width / 2; y = r.top + r.height / 2; }
+    else { x = innerWidth / 2; y = innerHeight / 3; }
+    for (var i = 0; i < (n || 18); i++) {
+      var s = h("i", { class: "spark" });
+      s.style.left = x + "px"; s.style.top = y + "px";
+      s.style.background = i % 2 ? "var(--accent)" : "var(--warm)";
+      document.body.appendChild(s);
+      var a = Math.random() * Math.PI * 2, d = 40 + Math.random() * 90;
+      var an = s.animate([
+        { transform: "translate(-50%,-50%) scale(1)", opacity: 1 },
+        { transform: "translate(calc(-50% + " + Math.cos(a) * d + "px), calc(-50% + " + Math.sin(a) * d + "px)) scale(0.2)", opacity: 0 }
+      ], { duration: 700 + Math.random() * 400, easing: "cubic-bezier(.2,.8,.3,1)" });
+      an.onfinish = (function (el) { return function () { el.remove(); }; })(s);
+    }
+  }
+
+  /* ---------- Sound (all synthesized, nothing downloaded) ---------- */
+  var Snd = {
+    ctx: null, master: null, on: S.sound !== false, amb: null,
+    init: function () {
+      if (this.ctx) return;
+      try {
+        var C = window.AudioContext || window.webkitAudioContext;
+        this.ctx = new C(); this.master = this.ctx.createGain(); this.master.gain.value = 0.5; this.master.connect(this.ctx.destination);
+      } catch (e) { this.ctx = null; }
+    },
+    resume: function () { this.init(); if (this.ctx && this.ctx.state === "suspended") this.ctx.resume().catch(function () {}); },
+    tone: function (f, d, type, v, delay, to) {
+      if (!this.on || !this.ctx) return;
+      var t = this.ctx.currentTime + (delay || 0), o = this.ctx.createOscillator(), g = this.ctx.createGain();
+      o.type = type || "sine"; o.frequency.setValueAtTime(f, t);
+      if (to) o.frequency.exponentialRampToValueAtTime(to, t + d);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v || 0.12, t + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(g); g.connect(this.master); o.start(t); o.stop(t + d + 0.05);
+    },
+    click: function () { this.tone(520, 0.12, "sine", 0.08); },
+    pick: function () { this.tone(440, 0.12, "triangle", 0.1); this.tone(660, 0.16, "triangle", 0.08, 0.06); },
+    pop: function () { var f = 480 + Math.random() * 300; this.tone(f, 0.16, "sine", 0.14, 0, f * 1.7); },
+    wrong: function () { this.tone(240, 0.28, "sine", 0.1, 0, 170); },
+    good: function () { this.tone(587, 0.3, "sine", 0.1); this.tone(880, 0.4, "sine", 0.08, 0.1); },
+    step: function (i) { this.tone(400 + i * 70, 0.35, "sine", 0.1); },
+    chime: function () { var s = this; [523.25, 659.25, 783.99].forEach(function (f, i) { s.tone(f, 0.7, "sine", 0.1, i * 0.12); }); },
+    win: function () { var s = this; [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) { s.tone(f, 0.9, "sine", 0.11, i * 0.14); }); },
+    inhale: function (d) { this.tone(260, d, "sine", 0.07, 0, 400); },
+    exhale: function (d) { this.tone(400, d, "sine", 0.07, 0, 250); },
+    ambient: function (on) {
+      if (on) {
+        this.init(); if (!this.ctx || this.amb) return;
+        this.resume();
+        var c = this.ctx, g = c.createGain(); g.gain.value = 0;
+        var lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 650;
+        var oscs = [110, 164.81, 220, 277.18].map(function (f, i) {
+          var o = c.createOscillator(); o.type = "sine"; o.frequency.value = f; o.detune.value = (i - 1.5) * 5;
+          var og = c.createGain(); og.gain.value = 0.3 / (i + 1); o.connect(og); og.connect(lp); o.start(); return o;
+        });
+        var lfo = c.createOscillator(); lfo.frequency.value = 0.07;
+        var lg = c.createGain(); lg.gain.value = 0.03; lfo.connect(lg); lg.connect(g.gain); lfo.start();
+        lp.connect(g); g.connect(this.master); g.gain.setTargetAtTime(0.14, c.currentTime, 2);
+        this.amb = { g: g, oscs: oscs, lfo: lfo, lg: lg };
+      } else if (this.amb) {
+        var a = this.amb; this.amb = null;
+        try { a.lg.disconnect(); } catch (e) {}
+        a.g.gain.setTargetAtTime(0, this.ctx.currentTime, 0.5);
+        setTimeout(function () { a.oscs.forEach(function (o) { try { o.stop(); } catch (e) {} }); try { a.lfo.stop(); } catch (e) {} }, 2500);
+      }
+    }
+  };
+  document.addEventListener("pointerdown", function () { Snd.resume(); }, { passive: true });
+  document.addEventListener("keydown", function () { Snd.resume(); });
+  function paintSound() { var b = $("#sndBtn"); b.setAttribute("aria-pressed", String(Snd.on)); b.title = Snd.on ? "Sound effects on" : "Sound effects off"; }
+  $("#sndBtn").addEventListener("click", function () {
+    Snd.on = !Snd.on; S.sound = Snd.on; save(); paintSound();
+    if (!Snd.on) { Snd.ambient(false); $("#ambBtn").setAttribute("aria-pressed", "false"); } else Snd.click();
+  });
+  $("#ambBtn").addEventListener("click", function () {
+    var b = $("#ambBtn"), want = b.getAttribute("aria-pressed") !== "true";
+    if (want && !Snd.on) { Snd.on = true; S.sound = true; save(); paintSound(); }
+    Snd.resume(); Snd.ambient(want); b.setAttribute("aria-pressed", String(want));
+    toast(want ? "Calm background sound on" : "Calm background sound off");
+  });
+  paintSound();
+
+  /* ---------- Content ---------- */
+  var CATS = {
+    plan: {
+      name: "Overload and planning",
+      blurb: "The pile feels too big, so starting is the hardest part. A smaller, clearer plan lowers the pressure more than extra hours do.",
+      first: "Write everything you need to study on one list. Circle the three most important items and do only those today.",
+      tips: [
+        "Work backwards from your exam date. Give each topic a week and keep one buffer day per week for catching up.",
+        "Split each topic into tasks you can finish in 25 to 45 minutes. A finished small task feels better than an unfinished big one.",
+        "Start with the heaviest or most-tested topic while your energy is highest.",
+        "End each day by writing tomorrow's first task, so you can begin without deciding.",
+        "Use the two-minute rule: if starting feels hard, promise yourself only two minutes. Most of the time you keep going.",
+        "Batch similar tasks together, such as all problem sets and then all reading, to avoid constant switching.",
+        "Review the plan once a week and drop what no longer matters."
+      ]
+    },
+    body: {
+      name: "Sleep and body",
+      blurb: "Tiredness makes everything feel harder and more worrying. Looking after sleep, food and movement is part of studying, not a break from it.",
+      first: "Choose a fixed wake-up time and keep it for the next seven days, including weekends. Bedtime tends to follow.",
+      tips: [
+        "Aim for 7 to 9 hours of sleep, especially the nights before a test. Late cramming usually loses more than it gains.",
+        "Study in blocks of about 50 minutes with a 10-minute break away from your screen. Stand, stretch or walk.",
+        "Eat regular meals with some protein and keep water on your desk.",
+        "Move for 20 minutes a day. A brisk walk counts.",
+        "Stop studying 45 minutes before bed and do something quiet instead.",
+        "Get 10 minutes of daylight in the morning. It helps your body clock and your sleep.",
+        "Keep caffeine for the morning and early afternoon so it does not follow you into the night."
+      ]
+    },
+    mind: {
+      name: "Exam anxiety",
+      blurb: "Your mind runs ahead to results that have not happened yet. The aim is not to remove nerves but to give them less control.",
+      first: "Try the breathing guide in the Practice tab: breathe in for 4 seconds, out for 6. The longer exhale helps your body settle.",
+      tips: [
+        "Write the worry down, then write one small action that answers it. A worry with no action tends to loop.",
+        "Do timed practice papers in exam conditions. When the format is familiar, the test feels less threatening.",
+        "Swap \"I will fail\" for something you can check, such as \"I solved 12 of 20 practice problems, so I know what to work on.\"",
+        "Set a 10-minute worry window each day. If a worry appears outside it, note it and go back to the task.",
+        "Prepare your exam-day routine in advance: what to bring, when to leave, what to eat.",
+        "Name the feeling out loud: \"I notice I feel anxious.\" Naming it can loosen its grip.",
+        "Breathe out for longer than you breathe in for one minute before you start a paper."
+      ]
+    },
+    focus: {
+      name: "Focus and distraction",
+      blurb: "Your attention keeps getting pulled away, so sessions feel long and produce little. Lowering the number of pulls works better than relying on willpower.",
+      first: "Put your phone in another room for your next study session, not just face down on the desk.",
+      tips: [
+        "Use 25-minute timers with 5-minute breaks, and give each timer one task only.",
+        "Keep a parking list. When a stray thought appears, write it down and return to the task.",
+        "Block distracting sites during sessions and keep only the tabs you need.",
+        "Pick one place that you use only for studying. Your brain learns to switch on there.",
+        "Plan your phone time for the breaks so it stops competing with studying.",
+        "Write the single goal of the session on a sticky note before you start.",
+        "Warm up with 5 minutes of easy material to ease into the session."
+      ]
+    },
+    perf: {
+      name: "Perfectionism and self-pressure",
+      blurb: "You hold yourself to a very high bar, so even good progress feels like not enough. A defined \"good enough\" lets you stop and rest.",
+      first: "For your next topic, decide in advance what \"done\" means, for example 80% of the exercises solved. When you reach it, move on.",
+      tips: [
+        "Time-box tasks. When the timer ends, stop, even if it is not perfect.",
+        "Judge your week by effort and topics covered, not by one score or one bad session.",
+        "Speak to yourself the way you would to a friend in the same position.",
+        "Put rest in your plan as a scheduled item. It is part of how learning sticks.",
+        "Keep a short list of things that went well each evening.",
+        "Show one half-finished piece of work to someone. It gets easier each time.",
+        "After a mistake, write one sentence on what it taught you, then move on."
+      ]
+    },
+    social: {
+      name: "Support and isolation",
+      blurb: "You are carrying a lot on your own. Talking to people does not remove the work, but it often makes it feel lighter.",
+      first: "Message one person today and tell them honestly how studying is going. A friend, a family member or a tutor all count.",
+      tips: [
+        "Set up one weekly study session with a classmate or online partner. Explaining a topic to someone is also a good test of what you know.",
+        "Ask your teacher, tutor or college counselor when you are stuck. Asking questions is a normal part of learning.",
+        "Join a community for your exam or course, where people share materials and doubts.",
+        "Plan one non-study social activity each week and keep it.",
+        "Tell one person what you need: \"I do not need advice, I just need to talk for five minutes.\"",
+        "Study in a library or café with others around, even if you work alone. Quiet company helps.",
+        "If the stress has lasted for weeks and affects your sleep, appetite or mood, talk to a counselor or doctor."
+      ]
+    }
+  };
+  var CAT_KEYS = Object.keys(CATS);
+  var METHODS = [
+    ["Pomodoro blocks", "Work for 25 minutes on one task, then rest for 5. After four rounds, take a longer 20-minute break. Try it in the Focus Garden."],
+    ["Active recall", "Close the book and write down everything you remember, or answer practice questions. It feels harder than rereading, and it works much better."],
+    ["Spaced repetition", "Review a topic after 1 day, 3 days, 7 days and 14 days. Short, spread-out reviews beat one long session."],
+    ["Explain it simply", "Explain a concept out loud as if to a younger student. Wherever you get stuck is exactly what to study next."],
+    ["Mix your topics", "Alternate between two or three related topics in one session. It feels messier but helps you tell problem types apart."],
+    ["Past-paper rehearsal", "Do one timed paper each week in exam conditions, then mark it and list three things to fix. Familiar conditions lower exam nerves."]
+  ];
+  var PRACTICE_MAP = { plan: ["garden", "flip"], body: ["body", "breath"], mind: ["breath", "ground", "worry"], focus: ["focus", "garden"], perf: ["flip", "body"], social: ["worry", "ground"] };
+
+  var QUESTIONS = [
+    { q: "When you sit down to study, what do you notice first?", o: [
+      ["There is too much to cover and I do not know where to start.", "plan", 0],
+      ["I feel tired and heavy.", "body", 0],
+      ["A knot of worry about doing badly.", "mind", 0],
+      ["A pull toward my phone or anything else.", "focus", 0] ] },
+    { q: "Which sentence sounds most like your week?", o: [
+      ["I am behind and the list keeps growing.", "plan", 0],
+      ["If it is not perfect, it does not count.", "perf", 0],
+      ["I have not talked to anyone about how this feels.", "social", 0],
+      ["I slept badly again.", "body", 0] ] },
+    { q: "What do you do when you do not understand a topic?", o: [
+      ["I skip it and feel guilty about it.", "plan", 0],
+      ["I start doubting whether I can do this at all.", "mind", 0],
+      ["I keep going over it for hours until it is perfect.", "perf", 0],
+      ["I would ask someone, but I do not want to bother them.", "social", 0] ] },
+    { q: "What do your study sessions usually look like?", o: [
+      ["Long marathons with very few breaks.", "body", 0],
+      ["Short bursts, interrupted by notifications.", "focus", 0],
+      ["Lots of planning and not much actual studying.", "plan", 0],
+      ["Studying while worrying about results.", "mind", 0] ] },
+    { q: "How does your body feel lately?", o: [
+      ["Headaches, tight shoulders or a racing heart.", "mind", 0],
+      ["Low energy, with irregular meals or sleep.", "body", 0],
+      ["Fine, but I feel guilty when I rest.", "perf", 0],
+      ["Fine, but I feel alone with the pressure.", "social", 0] ] },
+    { q: "How do you react when you see how classmates are doing?", o: [
+      ["I feel like I am falling behind.", "perf", 0],
+      ["I wish I had someone to study with.", "social", 0],
+      ["I wonder how they organise everything.", "plan", 0],
+      ["I keep checking what everyone else is up to.", "focus", 0] ] },
+    { q: "What is the night before an important test like?", o: [
+      ["I cram until very late.", "body", 0],
+      ["My mind runs through everything that could go wrong.", "mind", 0],
+      ["I keep checking that I covered every last detail.", "perf", 0],
+      ["I scroll my phone to avoid thinking about it.", "focus", 0] ] },
+    { q: "What would help you most right now?", o: [
+      ["A plan I can follow.", "plan", 0],
+      ["More rest and energy.", "body", 0],
+      ["Calmer nerves.", "mind", 0],
+      ["Someone to study or talk with.", "social", 0] ] },
+    { q: "How close is your next big exam or deadline?", o: [
+      ["This week or next.", null, 3],
+      ["In two to four weeks.", null, 2],
+      ["More than a month away.", null, 1],
+      ["There is no date yet.", null, 1] ] },
+    { q: "Overall, how heavy does the pressure feel right now?", o: [
+      ["Light", null, 1],
+      ["Manageable", null, 2],
+      ["Noticeable", null, 3],
+      ["Heavy", null, 4],
+      ["Too much", null, 5] ] }
+  ];
+
+  /* ---------- Navigation ---------- */
+  var VIEWS = ["check", "practice", "toolkit"];
+  function route() {
+    var id = (location.hash || "").slice(1);
+    var v = VIEWS.indexOf(id) >= 0 ? id : "check";
+    VIEWS.forEach(function (n) {
+      $("#view-" + n).hidden = n !== v;
+      var a = $('[data-tab="' + n + '"]');
+      if (n === v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
+    if (v !== "practice") closeGame();
+    if (v === "toolkit") { renderTips(); renderPlan(); }
+  }
+  window.addEventListener("hashchange", route);
+
+  /* ---------- Plan ---------- */
+  function addPlan(t) {
+    t = (t || "").trim().slice(0, 120);
+    if (!t) return false;
+    if (S.plan.some(function (p) { return p.t === t && !p.d; })) { toast("Already in your plan"); return false; }
+    S.plan.push({ t: t, d: false, r: false }); save(); renderPlan(); toast("Added to today's plan"); return true;
+  }
+  function renderPlan() {
+    var ul = $("#planList"); ul.innerHTML = "";
+    var done = S.plan.filter(function (p) { return p.d; }).length;
+    S.plan.forEach(function (p, i) {
+      var id = "pl" + i;
+      var cb = h("input", { type: "checkbox", id: id, onchange: function (e) {
+        p.d = e.target.checked;
+        if (p.d && !p.r) { p.r = true; Snd.chime(); award(2); burst(e.target, 10); }
+        save(); renderPlan();
+      } });
+      cb.checked = p.d;
+      ul.append(h("li", { class: p.d ? "done" : "" }, cb, h("label", { for: id, text: p.t }),
+        h("button", { class: "x", type: "button", "aria-label": "Remove", onclick: function () { S.plan.splice(i, 1); save(); renderPlan(); } }, "×")));
+    });
+    if (!S.plan.length) ul.append(h("li", {}, h("span", { class: "muted-sm", text: "Nothing yet. Add a step below, or use the + buttons on any tip." })));
+    $("#planCount").textContent = S.plan.length ? done + " of " + S.plan.length + " done" : "";
+    $("#planBar").style.width = S.plan.length ? Math.round(done / S.plan.length * 100) + "%" : "0%";
+  }
+  $("#planForm").addEventListener("submit", function (e) {
+    e.preventDefault(); var i = $("#planIn"); if (addPlan(i.value)) { Snd.click(); i.value = ""; }
+  });
+  $("#planClear").addEventListener("click", function () { S.plan = S.plan.filter(function (p) { return !p.d; }); save(); renderPlan(); });
+
+  function tipRow(text, idx) {
+    var b = h("button", { class: "addbtn", type: "button", "aria-label": "Add to my plan", onclick: function () { if (addPlan(text)) { Snd.click(); b.classList.add("done"); b.textContent = "Added"; } } }, "+ Plan");
+    var li = h("li", {}, h("span", { text: text }), b);
+    li.style.animationDelay = (idx || 0) * 60 + "ms";
+    return li;
+  }
+
+  /* ---------- Toolkit ---------- */
+  var tipFilter = "all", curRand = "";
+  function allTips() { var a = []; CAT_KEYS.forEach(function (k) { a.push(CATS[k].first); CATS[k].tips.forEach(function (t) { a.push(t); }); }); return a; }
+  function newRand() {
+    var a = allTips(), t; do { t = a[Math.floor(Math.random() * a.length)]; } while (t === curRand && a.length > 1);
+    curRand = t; var p = $("#randTip"); p.style.animation = "none"; void p.offsetWidth; p.style.animation = ""; p.textContent = t;
+  }
+  $("#shuf").addEventListener("click", function () { Snd.click(); newRand(); });
+  $("#randAdd").addEventListener("click", function () { if (addPlan(curRand)) Snd.click(); });
+  function renderTips() {
+    var seg = $("#tipSeg"); seg.innerHTML = "";
+    var opts = [["all", "All"]].concat(CAT_KEYS.map(function (k) { return [k, CATS[k].name]; }));
+    opts.forEach(function (o) {
+      seg.append(h("button", { type: "button", "aria-pressed": String(tipFilter === o[0]), text: o[1], onclick: function () { tipFilter = o[0]; Snd.click(); renderTips(); } }));
+    });
+    var ul = $("#tipList"); ul.innerHTML = ""; var n = 0;
+    CAT_KEYS.forEach(function (k) {
+      if (tipFilter !== "all" && tipFilter !== k) return;
+      [CATS[k].first].concat(CATS[k].tips).forEach(function (t) { ul.append(tipRow(t, n++)); });
+    });
+  }
+  function renderMethods() {
+    var m = $("#methods");
+    METHODS.forEach(function (x) { m.append(h("div", { class: "method" }, h("h3", { text: x[0] }), h("p", { text: x[1] }))); });
+  }
+
+  /* ---------- Check-in ---------- */
+  var idx = 0, answers = [];
+  function renderQuestion() {
+    var item = QUESTIONS[idx];
+    $("#count").textContent = "Question " + (idx + 1) + " of " + QUESTIONS.length;
+    var pct = Math.round(idx / QUESTIONS.length * 100);
+    $("#pct").textContent = pct + "%"; $("#fill").style.width = pct + "%";
+    $("#q").textContent = item.q; $("#back").hidden = idx === 0;
+    var box = $("#opts"); box.innerHTML = "";
+    var qb = $("#qbox"); qb.style.animation = "none"; void qb.offsetWidth; qb.style.animation = "";
+    item.o.forEach(function (o, i) {
+      var sel = answers[idx] && answers[idx].i === i;
+      var b = h("button", { class: "opt", type: "button", "aria-pressed": String(!!sel), text: o[0], onclick: function () { choose(i, o, b); } });
+      box.append(b);
+    });
+  }
+  function choose(i, o, btn) {
+    answers[idx] = { i: i, c: o[1], w: o[2] };
+    Snd.pick();
+    Array.prototype.forEach.call($("#opts").children, function (c) { c.setAttribute("aria-pressed", "false"); });
+    btn.setAttribute("aria-pressed", "true");
+    setTimeout(function () {
+      if (idx < QUESTIONS.length - 1) { idx++; renderQuestion(); } else showResults();
+    }, reduce ? 0 : 260);
+  }
+  $("#back").addEventListener("click", function () { if (idx > 0) { idx--; renderQuestion(); } });
+
+  var LEVELS = {
+    1: ["Low", "Your stress looks light right now. Keep the habits that work and use the practices to stay ahead of it."],
+    2: ["Low", "Your stress looks manageable. A few small habits can keep it that way as deadlines get closer."],
+    3: ["Moderate", "You are carrying a noticeable amount of pressure. The steps below target what is feeding it most."],
+    4: ["High", "The pressure is heavy right now. Start with just the first step in each section and add more only when you are ready."],
+    5: ["Very high", "It feels like too much at the moment, and that is worth taking seriously. Start very small and try to talk to someone today."]
+  };
+  function showResults() {
+    $("#quiz").hidden = true;
+    var counts = {}; CAT_KEYS.forEach(function (k) { counts[k] = 0; });
+    answers.forEach(function (a) { if (a && a.c) counts[a.c]++; });
+    var entries = CAT_KEYS.map(function (k) { return { k: k, n: counts[k] }; }).sort(function (a, b) { return b.n - a.n; });
+    var top = entries.filter(function (e) { return e.n > 0; }).slice(0, 2);
+    var lvl = Math.min(5, (answers[9] ? answers[9].w : 3) + (answers[8] && answers[8].w === 3 ? 1 : 0));
+    S.top = top.map(function (e) { return e.k; }); save();
+    tipFilter = S.top[0] || "all";
+    var maxN = entries[0].n || 1;
+    var R = $("#results"); R.innerHTML = ""; R.hidden = false;
+
+    var head = h("div", { class: "card res-top", html:
+      '<div class="gauge"><svg viewBox="0 0 140 140" aria-hidden="true"><circle class="g-bg" cx="70" cy="70" r="58"/><circle class="g-fg' + (lvl >= 4 ? " hot" : "") + '" id="gFg" cx="70" cy="70" r="58" transform="rotate(-90 70 70)"/></svg><div class="g-c"><b>' + LEVELS[lvl][0] + '</b><span>stress level</span></div></div>' +
+      '<div class="res-text"><span class="label">Your check-in</span><h2>' + (top[0] ? "Mostly " + CATS[top[0].k].name.toLowerCase() : "Your results") + '</h2><p class="note">' + LEVELS[lvl][1] + '</p></div>' });
+    R.append(head);
+
+    var bars = h("div", { class: "breakdown" }, h("h2", { text: "Where your stress comes from" }));
+    entries.forEach(function (e, i) {
+      var isTop = top.some(function (t) { return t.k === e.k; });
+      var row = h("div", { class: "row" + (isTop ? " top" : "") },
+        h("span", { class: "name", text: CATS[e.k].name }),
+        h("span", { class: "bar" }, h("span", { style: "--w:" + Math.round(e.n / maxN * 100) + "%;transition-delay:" + i * 90 + "ms" })),
+        h("span", { class: "n", text: e.n + "/8" }));
+      bars.append(row);
+    });
+    R.append(bars);
+
+    top.forEach(function (e, i) {
+      var c = CATS[e.k];
+      R.append(h("hr", { class: "divider" }));
+      R.append(h("div", { class: "plan" },
+        h("span", { class: "label", text: i === 0 ? "Main source" : "Second source" }),
+        h("h2", { text: c.name }),
+        h("p", { class: "note", text: c.blurb }),
+        h("div", { class: "first" }, h("strong", { text: "Start with this" }), h("span", { text: c.first }),
+          h("button", { class: "btn small", type: "button", onclick: function () { if (addPlan(c.first)) Snd.click(); } }, "Add to today's plan")),
+        h("ul", { class: "tips" }, c.tips.slice(0, 4).map(function (t, j) { return tipRow(t, j); })),
+        h("div", {}, h("a", { href: "#toolkit", class: "ghost", style: "text-decoration:none", onclick: function () { tipFilter = e.k; } }, "See all " + c.name.toLowerCase() + " tips →"))));
+    });
+
+    var rec = [];
+    top.forEach(function (e) { PRACTICE_MAP[e.k].forEach(function (g) { if (rec.indexOf(g) < 0) rec.push(g); }); });
+    if (!rec.length) rec = ["breath", "ground"];
+    R.append(h("hr", { class: "divider" }));
+    R.append(h("div", { class: "plan" }, h("h2", { text: "Practices picked for you" }),
+      h("div", { class: "recs" }, rec.slice(0, 4).map(function (g) {
+        return h("button", { class: "rec", type: "button", onclick: function () { Snd.click(); openGame(g); } }, h("b", { text: GAMES[g].title }), h("span", { text: GAMES[g].desc }));
+      }))));
+    if (lvl >= 4) R.append(h("p", { class: "support", text: "If the pressure feels too big, please talk to someone you trust, a teacher, a counselor or a doctor. Asking for help is a strong move, and you do not have to handle this alone." }));
+    R.append(h("div", { class: "actions" },
+      h("button", { class: "btn", type: "button", onclick: function () { Snd.click(); restart(); } }, "Retake the check-in"),
+      h("a", { class: "btn secondary", href: "#toolkit", style: "text-decoration:none", onclick: function () { tipFilter = S.top[0] || "all"; } }, "Open the toolkit")));
+
+    Snd.chime(); award(5);
+    window.scrollTo(0, 0);
+    requestAnimationFrame(function () { requestAnimationFrame(function () {
+      $("#gFg").style.strokeDashoffset = String(364.4 * (1 - lvl / 5));
+      bars.classList.add("go");
+      burst($(".gauge", R), 14);
+    }); });
+  }
+  function restart() {
+    idx = 0; answers = []; $("#results").hidden = true; $("#results").innerHTML = ""; $("#quiz").hidden = false; renderQuestion(); window.scrollTo(0, 0);
+  }
+
+  /* ---------- Practice games ---------- */
+  function runner(phases, onPhase, onDone) {
+    var i = 0, t = null, dead = false;
+    (function go() {
+      if (dead) return;
+      if (i >= phases.length) { onDone(); return; }
+      var p = phases[i]; onPhase(p, i);
+      t = setTimeout(function () { i++; go(); }, p.s * 1000);
+    })();
+    return function () { dead = true; clearTimeout(t); };
+  }
+  var CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  var G = {};
+
+  G.breath = {
+    title: "Breathing guide", desc: "Follow the orb and breathe with it. Soft tones mark each phase.", tag: "About 1 minute",
+    icon: '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="10.5" opacity=".45"/>',
+    start: function (root) {
+      var P = {
+        calm: { n: "Calm 4-6", rounds: 6, info: "A longer out-breath than in-breath helps your body settle.", ph: [{ l: "Breathe in", s: 4, k: "in" }, { l: "Breathe out", s: 6, k: "out" }] },
+        box: { n: "Box 4-4-4-4", rounds: 4, info: "Four equal sides, like tracing a square. Good before a test.", ph: [{ l: "Breathe in", s: 4, k: "in" }, { l: "Hold", s: 4, k: "hold" }, { l: "Breathe out", s: 4, k: "out" }, { l: "Hold", s: 4, k: "hold" }] },
+        sleep: { n: "Wind-down 4-7-8", rounds: 4, info: "A slow count that helps you wind down before sleep.", ph: [{ l: "Breathe in", s: 4, k: "in" }, { l: "Hold", s: 7, k: "hold" }, { l: "Breathe out", s: 8, k: "out" }] }
+      };
+      var sel = "calm", cancel = null;
+      root.innerHTML = '<div class="seg" id="bSeg"></div><div class="orb-wrap" id="bWrap"><span class="ring"></span><span class="ring"></span><div class="orb2" id="orb"><span id="orbT">Ready</span></div></div><p class="note" id="bInfo"></p><p class="muted-sm" id="bRound">&nbsp;</p><button class="btn" id="bGo" type="button">Start</button>';
+      var orb = $("#orb", root), txt = $("#orbT", root), wrap = $("#bWrap", root), go = $("#bGo", root), info = $("#bInfo", root), rd = $("#bRound", root), seg = $("#bSeg", root);
+      function drawSeg() {
+        seg.innerHTML = "";
+        Object.keys(P).forEach(function (k) {
+          seg.append(h("button", { type: "button", "aria-pressed": String(k === sel), text: P[k].n, onclick: function () { if (cancel) stop(); sel = k; drawSeg(); Snd.click(); } }));
+        });
+        info.textContent = P[sel].info;
+      }
+      function setOrb(scale, s) { orb.style.transitionDuration = (reduce ? 0 : s) + "s"; orb.style.transform = "scale(" + scale + ")"; }
+      function stop() { if (cancel) { cancel(); cancel = null; } wrap.classList.remove("running"); go.textContent = "Start"; txt.textContent = "Ready"; rd.innerHTML = "&nbsp;"; setOrb(0.55, 0.8); }
+      function begin() {
+        var p = P[sel], list = [];
+        for (var r = 1; r <= p.rounds; r++) p.ph.forEach(function (x) { list.push({ rd: r, l: x.l, s: x.s, k: x.k }); });
+        wrap.classList.add("running"); go.textContent = "Stop";
+        cancel = runner(list, function (ph) {
+          txt.textContent = ph.l; rd.textContent = "Round " + ph.rd + " of " + p.rounds;
+          if (ph.k === "in") { setOrb(1, ph.s); Snd.inhale(ph.s); }
+          else if (ph.k === "out") { setOrb(0.55, ph.s); Snd.exhale(ph.s); }
+          else Snd.tone(330, 0.2, "sine", 0.05);
+        }, function () {
+          cancel = null; wrap.classList.remove("running"); go.textContent = "Again"; txt.textContent = "Well done";
+          rd.textContent = "Notice how your shoulders and jaw feel now."; setOrb(0.8, 1); Snd.win(); award(10); burst(wrap);
+        });
+      }
+      go.addEventListener("click", function () { Snd.click(); if (cancel) stop(); else begin(); });
+      drawSeg(); setOrb(0.55, 0);
+      return function () { if (cancel) cancel(); };
+    }
+  };
+
+  G.ground = {
+    title: "5-4-3-2-1 grounding", desc: "Tap each thing you notice around you to bring your attention back to now.", tag: "About 2 minutes",
+    icon: '<circle cx="6" cy="6" r="2"/><circle cx="12" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="9" cy="13" r="2"/><circle cx="15" cy="13" r="2"/><circle cx="12" cy="20" r="2"/>',
+    start: function (root) {
+      var ST = [
+        { n: 5, w: "see", h: "Look around slowly. Tap a circle for each thing you can see." },
+        { n: 4, w: "feel", h: "Notice touch: your feet on the floor, the chair, your clothes, the air." },
+        { n: 3, w: "hear", h: "Listen for near sounds and far sounds." },
+        { n: 2, w: "smell", h: "Notice any scent in the air, or remember one you like." },
+        { n: 1, w: "taste", h: "Notice the taste in your mouth, or take a sip of water." }
+      ];
+      var si = 0, filled = 0, timers = [];
+      root.innerHTML = '<div class="pdots" id="gP"></div><h3 id="gT"></h3><p class="note" id="gH"></p><div class="dots" id="gD"></div><div id="gX"></div>';
+      var gP = $("#gP", root), gT = $("#gT", root), gH = $("#gH", root), gD = $("#gD", root), gX = $("#gX", root);
+      function dots() { gP.innerHTML = ""; ST.forEach(function (s, i) { gP.append(h("i", { class: i < si ? "on" : "" })); }); }
+      function draw() {
+        dots(); gD.innerHTML = ""; gX.innerHTML = "";
+        if (si >= ST.length) {
+          gT.textContent = "You are here"; gH.textContent = "You noticed 15 things around you. Take one slow breath and carry that steadiness into your next task.";
+          Snd.win(); award(10); burst(gT);
+          gX.append(h("button", { class: "btn", type: "button", onclick: function () { Snd.click(); si = 0; draw(); } }, "Do it again"));
+          return;
+        }
+        var s = ST[si]; filled = 0;
+        gT.textContent = "Name " + s.n + " thing" + (s.n > 1 ? "s" : "") + " you can " + s.w; gH.textContent = s.h;
+        for (var i = 0; i < s.n; i++) {
+          gD.append(h("button", { class: "dot", type: "button", "aria-label": "Mark one noticed", html: CHECK, onclick: function (ev) { tap(ev.currentTarget); } }));
+        }
+      }
+      function tap(b) {
+        if (b.classList.contains("on")) return;
+        b.classList.add("on"); Snd.step(filled); filled++;
+        if (filled >= ST[si].n) timers.push(setTimeout(function () { si++; draw(); }, 750));
+      }
+      draw();
+      return function () { timers.forEach(clearTimeout); };
+    }
+  };
+
+  G.worry = {
+    title: "Worry release", desc: "Type a worry, watch it float away, then choose one small action.", tag: "About 2 minutes",
+    icon: '<path d="M7 17a4 4 0 0 1 0-8 5 5 0 0 1 9.5-1A4.5 4.5 0 0 1 17 17"/><path d="M12 21v-6"/><path d="M9.5 17.5L12 15l2.5 2.5"/>',
+    start: function (root) {
+      var timers = [];
+      function render() {
+        root.innerHTML = '<div class="worry center"><p class="note">Type what is on your mind. It is not saved or sent anywhere. When you release it, it floats away.</p><textarea id="wTa" maxlength="140" rows="3" placeholder="I am worried that..." aria-label="Your worry"></textarea><div class="muted-sm" id="wC">0 / 140</div><button class="btn" id="wGo" type="button">Release it</button><div class="stage" id="wSt" hidden></div><div id="wNext" class="center" hidden></div></div>';
+        var ta = $("#wTa", root), c = $("#wC", root), st = $("#wSt", root), nx = $("#wNext", root);
+        ta.addEventListener("input", function () { c.textContent = ta.value.length + " / 140"; });
+        $("#wGo", root).addEventListener("click", function () {
+          var text = ta.value.trim();
+          if (!text) { toast("Type a worry first"); return; }
+          Snd.tone(300, 1.8, "sine", 0.08, 0, 720);
+          ta.hidden = true; c.hidden = true; $("#wGo", root).hidden = true; root.querySelector(".note").hidden = true;
+          st.hidden = false; st.append(h("div", { class: "worry-text", text: text }));
+          if (!reduce) for (var i = 0; i < 26; i++) {
+            var d = h("i", { class: "spark" });
+            d.style.cssText = "position:absolute;left:" + rand(15, 85) + "%;top:" + rand(45, 75) + "%;background:" + (i % 2 ? "var(--accent)" : "var(--warm)");
+            st.append(d);
+            d.animate([{ transform: "translateY(0) scale(1)", opacity: 0.9 }, { transform: "translateY(" + -rand(90, 190) + "px) scale(.3)", opacity: 0 }], { duration: rand(1400, 2800), delay: rand(0, 700), fill: "forwards", easing: "ease-out" });
+          }
+          timers.push(setTimeout(function () {
+            st.hidden = true; nx.hidden = false;
+            nx.innerHTML = '<h3>Released</h3><p class="note">Now pick one small action you could take about it, even a tiny one.</p><input id="wAct" type="text" maxlength="100" placeholder="e.g. Do 20 minutes of past-paper questions" aria-label="One small action"><div class="actions" style="justify-content:center"><button class="btn" id="wAdd" type="button">Add to my plan</button><button class="btn secondary" id="wSkip" type="button">No action right now</button></div>';
+            Snd.chime();
+            function done(msg) { nx.innerHTML = '<h3>' + msg + '</h3><p class="note">You gave the worry a place to go. You can come back whenever it returns.</p><button class="btn" id="wAgain" type="button">Release another</button>'; award(10); burst(nx); $("#wAgain", nx).addEventListener("click", function () { Snd.click(); render(); }); }
+            $("#wAdd", nx).addEventListener("click", function () { var v = $("#wAct", nx).value; if (!v.trim()) { toast("Type an action, or skip"); return; } addPlan(v); done("Action added"); });
+            $("#wSkip", nx).addEventListener("click", function () { done("Well done"); });
+          }, 3100));
+        });
+      }
+      render();
+      return function () { timers.forEach(clearTimeout); };
+    }
+  };
+
+  G.focus = {
+    title: "Focus sequence", desc: "Pop the bubbles in order from 1 upward. Calm, steady attention.", tag: "About 1 minute",
+    icon: '<circle cx="7.5" cy="7.5" r="3.5"/><circle cx="16.5" cy="7.5" r="3.5"/><circle cx="7.5" cy="16.5" r="3.5"/><circle cx="16.5" cy="16.5" r="3.5"/>',
+    start: function (root) {
+      var sizes = { 6: 3, 9: 3, 12: 4 }, n = 9, next = 1, t0 = 0, err = 0, run = false, tick = null;
+      root.innerHTML = '<div class="seg" id="sSeg"></div><div class="stat"><span>Find <b id="sNext">1</b></span><span>Time <b id="sTime">0.0</b> s</span><span>Slips <b id="sErr">0</b></span></div><div class="seqgrid idle" id="sGrid"></div><p class="note" id="sMsg"></p><button class="btn" id="sGo" type="button">Start</button>';
+      var seg = $("#sSeg", root), grid = $("#sGrid", root), msg = $("#sMsg", root), go = $("#sGo", root);
+      function drawSeg() {
+        seg.innerHTML = "";
+        [6, 9, 12].forEach(function (k) { seg.append(h("button", { type: "button", "aria-pressed": String(k === n), text: k + " bubbles", onclick: function () { reset(); n = k; drawSeg(); build(); Snd.click(); } })); });
+        var b = S.best["seq" + n]; msg.textContent = b ? "Your best time for " + n + " bubbles: " + b.toFixed(1) + " s" : "Press Start, then pop the bubbles from 1 to " + n + ".";
+      }
+      function build() {
+        grid.innerHTML = ""; grid.style.setProperty("--cols", sizes[n]); grid.classList.add("idle");
+        shuffle(Array.apply(null, { length: n }).map(function (_, i) { return i + 1; })).forEach(function (v) {
+          var b = h("button", { class: "bub", type: "button", "data-n": v, text: v, "aria-label": "Bubble " + v, onclick: function () { hit(b); } });
+          b.style.setProperty("--dx", rand(-6, 6) + "px"); b.style.setProperty("--dy", rand(-6, 6) + "px"); b.style.setProperty("--dl", -rand(0, 4) + "s");
+          grid.append(b);
+        });
+      }
+      function reset() { run = false; clearInterval(tick); next = 1; err = 0; $("#sNext", root).textContent = "1"; $("#sTime", root).textContent = "0.0"; $("#sErr", root).textContent = "0"; go.textContent = "Start"; }
+      function hit(b) {
+        if (!run) return;
+        if (+b.getAttribute("data-n") === next) {
+          Snd.pop(); b.classList.add("gone"); next++;
+          if (next > n) finish(); else $("#sNext", root).textContent = next;
+        } else { err++; $("#sErr", root).textContent = err; Snd.wrong(); b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); }
+      }
+      function finish() {
+        run = false; clearInterval(tick);
+        var t = (Date.now() - t0) / 1000, key = "seq" + n, nb = !S.best[key] || t < S.best[key];
+        if (nb) { S.best[key] = t; save(); }
+        $("#sTime", root).textContent = t.toFixed(1); $("#sNext", root).textContent = "Done";
+        msg.textContent = (nb ? "New best: " : "Finished in ") + t.toFixed(1) + " s with " + err + " slip" + (err === 1 ? "" : "s") + ". Slow and steady counts.";
+        go.textContent = "Play again"; Snd.win(); award(8 + (nb ? 4 : 0)); burst(grid);
+      }
+      go.addEventListener("click", function () {
+        Snd.click();
+        if (run) { reset(); build(); drawSeg(); return; }
+        reset(); build(); grid.classList.remove("idle"); run = true; t0 = Date.now(); go.textContent = "Restart"; msg.textContent = "Find 1, then 2, then 3, and so on.";
+        tick = setInterval(function () { $("#sTime", root).textContent = ((Date.now() - t0) / 1000).toFixed(1); }, 100);
+      });
+      drawSeg(); build();
+      return function () { clearInterval(tick); };
+    }
+  };
+
+  var FLIP = [
+    { t: "I am so behind. There is no point even trying.", o: ["Then I should give up on this subject.", "I am behind on some topics. I can pick one small topic and start there.", "Everyone else is ahead of me, so why bother?"], e: "A helpful thought is specific and leads to a next step. Picking one small topic does both." },
+    { t: "If I fail this exam, my life is ruined.", o: ["I will definitely fail, so I should stop.", "One exam matters, but it is not the whole story. I can prepare step by step and I would still have options.", "It does not matter at all."], e: "The helpful version takes the exam seriously without making it a disaster. Brushing it off completely is not accurate either." },
+    { t: "I studied for three hours and remember nothing.", o: ["My brain just does not work for this.", "Studying is useless for me.", "I will test myself on five questions to see what actually stuck, then adjust."], e: "Testing yourself shows what you know. It turns a vague fear into information you can use." },
+    { t: "Everyone else understands this but me.", o: ["Many people find this hard. I can ask for help on the exact part I am stuck on.", "I am the only one who is struggling.", "I will never ask, because they would judge me."], e: "You usually see other people's results, not their struggles. A specific question is easy to answer." },
+    { t: "I have to get a perfect score or it is worthless.", o: ["Then I should stop studying.", "A strong result is a good goal, and progress still counts when it is not perfect.", "Scores do not matter at all."], e: "High goals are fine. Treating anything less than perfect as worthless is what drains energy." },
+    { t: "I cannot take a break. I have not earned it yet.", o: ["I will rest only when everything is done.", "I will skip sleep to catch up.", "Breaks help my brain keep what I learn. I will plan a short one after this block."], e: "Rest is part of learning. A planned break often makes the next block more productive." },
+    { t: "I always panic in exams.", o: ["I have felt nervous before. I can slow my breathing and start with the questions I know.", "I always panic, so nothing will change.", "I will avoid exams where I can."], e: "\"Always\" is rarely true. A plan for the first minute of the exam gives nerves less room." },
+    { t: "I made a mistake in the practice test, so I am bad at this.", o: ["One mistake proves I am bad at this.", "I will ignore the mistake and move on.", "The mistake shows me exactly what to review. That is useful information."], e: "Mistakes in practice are the point of practice. They tell you where to spend your time." }
+  ];
+  G.flip = {
+    title: "Thought flip", desc: "Spot the helpful reframe for a stressful thought. Five quick rounds.", tag: "About 2 minutes",
+    icon: '<path d="M4 8h13l-3-3"/><path d="M20 16H7l3 3"/>',
+    start: function (root) {
+      var rounds = [], r = 0, score = 0, timers = [];
+      function begin() { rounds = shuffle(FLIP).slice(0, 5); r = 0; score = 0; show(); }
+      function show() {
+        var q = rounds[r];
+        var good = helpful(q);
+        var opts = shuffle(q.o.map(function (t) { return { t: t, ok: t === good }; }));
+        root.innerHTML = '<p class="label">Round ' + (r + 1) + ' of 5</p><p class="note">Which thought would help you most?</p><div class="thought" id="fT"></div><div class="fopts" id="fO"></div><div id="fX" class="center" style="width:100%"></div>';
+        $("#fT", root).textContent = "“" + q.t + "”";
+        var box = $("#fO", root), x = $("#fX", root);
+        opts.forEach(function (o) {
+          var b = h("button", { class: "opt", type: "button", text: o.t, onclick: function () {
+            Array.prototype.forEach.call(box.children, function (c, i) { c.disabled = true; if (opts[i].ok) c.classList.add("good"); });
+            if (o.ok) { score++; Snd.good(); burst(b, 10); } else { b.classList.add("bad"); Snd.wrong(); }
+            x.append(h("div", { class: "explain", text: (o.ok ? "Yes. " : "Not quite. ") + q.e }));
+            x.append(h("button", { class: "btn", type: "button", onclick: function () { Snd.click(); r++; if (r >= 5) end(); else show(); } }, r >= 4 ? "See my score" : "Next"));
+          } });
+          box.append(b);
+        });
+      }
+      function helpful(q) { return q.o[q.h]; }
+      function end() {
+        root.innerHTML = '<h3>You got ' + score + ' of 5</h3><p class="note">' + (score >= 4 ? "You are good at spotting thoughts that help. Try using these on your own worries." : "Reframing is a skill that grows with practice. Try the game again and see how the options feel.") + '</p>';
+        root.append(h("button", { class: "btn", type: "button", onclick: function () { Snd.click(); begin(); } }, "Play again"));
+        Snd.win(); award(4 + score * 2); burst(root);
+      }
+      begin();
+      return function () { timers.forEach(clearTimeout); };
+    }
+  };
+  // index of the helpful reframe in each FLIP item's option list
+  [1, 1, 2, 0, 1, 2, 0, 2].forEach(function (v, i) { FLIP[i].h = v; });
+
+  G.garden = {
+    title: "Focus garden", desc: "Start a timer and watch a plant grow while you study. Finish to add it to your garden.", tag: "1 to 45 minutes",
+    icon: '<path d="M12 21v-9"/><path d="M12 12c0-4-3-6-7-6 0 4 3 6 7 6z"/><path d="M12 14c0-3 2.5-5 6-5 0 3-2.5 5-6 5z"/>',
+    start: function (root) {
+      var presets = [[1, "1 min (try it)"], [15, "15 min"], [25, "25 min"], [45, "45 min"]], mins = 25, end = 0, total = 0, tick = null, running = false;
+      var svg = '<svg class="plant" viewBox="0 0 120 150" aria-hidden="true">' +
+        '<path d="M34 116 H86 L80 146 H40 Z" fill="var(--warm)"/><rect x="30" y="110" width="60" height="8" rx="3" fill="var(--warm)"/>' +
+        '<path id="stem" d="M60 112 C58 90 62 66 60 40" stroke="var(--accent)" stroke-width="5" fill="none" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>' +
+        '<path class="lf" id="l1" d="M60 95 C42 94 34 80 38 70 C54 72 62 82 60 95z" fill="var(--accent)" style="transform:scale(0);transform-origin:60px 95px"/>' +
+        '<path class="lf" id="l2" d="M60 78 C78 77 86 63 82 53 C66 55 58 65 60 78z" fill="var(--accent)" style="transform:scale(0);transform-origin:60px 78px"/>' +
+        '<path class="lf" id="l3" d="M60 62 C46 60 40 50 43 42 C55 44 61 52 60 62z" fill="var(--accent)" style="transform:scale(0);transform-origin:60px 62px"/>' +
+        '<g class="bloom" id="bl" style="transform:scale(0);transform-origin:60px 36px"><circle cx="69" cy="36" r="7" fill="var(--warm)"/><circle cx="62.8" cy="44.6" r="7" fill="var(--warm)"/><circle cx="52.7" cy="41.3" r="7" fill="var(--warm)"/><circle cx="52.7" cy="30.7" r="7" fill="var(--warm)"/><circle cx="62.8" cy="27.4" r="7" fill="var(--warm)"/><circle cx="60" cy="36" r="5" fill="var(--warm-ink)"/></g></svg>';
+      root.innerHTML = '<div class="seg" id="tSeg"></div>' + svg + '<div class="timer" id="tT">25:00</div><p class="note" id="tM">Pick a length and press Start. Put your phone away and work on one task.</p><button class="btn" id="tGo" type="button">Start</button><div><p class="muted-sm" id="tG"></p><div class="garden" id="gd"></div></div>';
+      var seg = $("#tSeg", root), tT = $("#tT", root), tM = $("#tM", root), go = $("#tGo", root);
+      function drawSeg() {
+        seg.innerHTML = "";
+        presets.forEach(function (p) { seg.append(h("button", { type: "button", "aria-pressed": String(p[0] === mins), text: p[1], onclick: function () { if (running) return; mins = p[0]; drawSeg(); show(0); Snd.click(); } })); });
+      }
+      function fmt(ms) { var s = Math.max(0, Math.ceil(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); }
+      function show(p) {
+        $("#stem", root).style.strokeDashoffset = String(1 - Math.min(1, p / 0.7));
+        [["l1", 0.2], ["l2", 0.4], ["l3", 0.6], ["bl", 0.97]].forEach(function (x) { $("#" + x[0], root).style.transform = p >= x[1] ? "scale(1)" : "scale(0)"; });
+        if (!running) tT.textContent = fmt(mins * 60000 * (1 - p));
+      }
+      function garden() {
+        var g = $("#gd", root); g.innerHTML = "";
+        for (var i = 0; i < Math.min(S.garden, 30); i++) g.append(h("span", { html: '<svg viewBox="0 0 24 30" aria-hidden="true"><path d="M12 28V13" stroke="var(--accent)" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="12" cy="9" r="5" fill="var(--warm)"/><circle cx="12" cy="9" r="2" fill="var(--warm-ink)"/></svg>' }));
+        $("#tG", root).textContent = S.garden ? "Your garden: " + S.garden + (S.garden === 1 ? " plant" : " plants") : "Finish a 15 minute or longer session to plant your first flower.";
+      }
+      function stop(msg) { running = false; clearInterval(tick); go.textContent = "Start"; if (msg) tM.textContent = msg; }
+      go.addEventListener("click", function () {
+        Snd.click();
+        if (running) { stop("Session ended early. No problem, try again when you are ready."); show(0); return; }
+        total = mins * 60000; end = Date.now() + total; running = true; go.textContent = "Give up"; tM.textContent = "Growing... stay with one task until the flower opens.";
+        show(0); tT.textContent = fmt(total);
+        tick = setInterval(function () {
+          var left = end - Date.now(), p = Math.min(1, 1 - left / total);
+          tT.textContent = fmt(left); show(p);
+          if (left <= 0) {
+            stop("Your plant bloomed. Take a proper break now: stand up, drink water, look away from the screen.");
+            tT.textContent = "00:00"; show(1); Snd.win(); burst(tT, 24);
+            if (mins >= 15) { S.garden++; save(); garden(); award(mins >= 45 ? 20 : mins >= 25 ? 15 : 10); } else award(2);
+          }
+        }, 250);
+      });
+      drawSeg(); show(0); garden();
+      return function () { clearInterval(tick); };
+    }
+  };
+
+  G.body = {
+    title: "Body release", desc: "Tense and release six muscle groups, one at a time, to let tension go.", tag: "About 1.5 minutes",
+    icon: '<circle cx="12" cy="5" r="2.5"/><path d="M12 8v7"/><path d="M6 11l6-1 6 1"/><path d="M9 21l3-6 3 6"/>',
+    start: function (root) {
+      var PARTS = [
+        ["hands", "Squeeze both hands into tight fists."], ["shoulders", "Lift your shoulders up toward your ears."], ["face", "Scrunch your face, eyes and jaw."],
+        ["stomach", "Tighten your stomach muscles."], ["legs", "Press your legs together and tighten them."], ["feet", "Curl your toes and tighten your feet."]
+      ], cancel = null;
+      root.innerHTML = '<div class="pdots" id="bdP"></div><div class="orb-wrap" id="bdW"><span class="ring"></span><div class="orb2" id="bdO"><span id="bdT">Ready</span></div></div><h3 id="bdH">Sit comfortably</h3><p class="note" id="bdN">Tense each muscle group for 5 seconds, then release for 8 seconds. Do not tense so hard that it hurts.</p><button class="btn" id="bdG" type="button">Start</button>';
+      var orb = $("#bdO", root), t = $("#bdT", root), wrap = $("#bdW", root), hd = $("#bdH", root), nt = $("#bdN", root), go = $("#bdG", root), dots = $("#bdP", root);
+      function setOrb(s, d) { orb.style.transitionDuration = (reduce ? 0 : d) + "s"; orb.style.transform = "scale(" + s + ")"; }
+      function pd(n) { dots.innerHTML = ""; PARTS.forEach(function (p, i) { dots.append(h("i", { class: i < n ? "on" : "" })); }); }
+      function stop() { if (cancel) { cancel(); cancel = null; } wrap.classList.remove("running"); go.textContent = "Start"; t.textContent = "Ready"; hd.textContent = "Sit comfortably"; setOrb(0.55, 0.8); pd(0); }
+      go.addEventListener("click", function () {
+        Snd.click(); if (cancel) { stop(); return; }
+        var list = []; PARTS.forEach(function (p, i) { list.push({ s: 5, k: "t", i: i, txt: p[1] }); list.push({ s: 8, k: "r", i: i }); });
+        wrap.classList.add("running"); go.textContent = "Stop";
+        cancel = runner(list, function (ph) {
+          pd(ph.i + (ph.k === "r" ? 1 : 0));
+          if (ph.k === "t") { t.textContent = "Tense"; hd.textContent = PARTS[ph.i][0].charAt(0).toUpperCase() + PARTS[ph.i][0].slice(1); nt.textContent = ph.txt; setOrb(0.5, 0.6); Snd.tone(300, 0.5, "triangle", 0.08, 0, 450); }
+          else { t.textContent = "Release"; nt.textContent = "Let go completely. Notice the warmth and softness where the tension was."; setOrb(1, 4); Snd.exhale(3); }
+        }, function () {
+          cancel = null; wrap.classList.remove("running"); go.textContent = "Again"; t.textContent = "Done"; hd.textContent = "Whole body relaxed";
+          nt.textContent = "Take a slow breath. Notice how different your body feels now."; setOrb(0.85, 1.5); pd(6); Snd.win(); award(12); burst(wrap);
+        });
+      });
+      pd(0); setOrb(0.55, 0);
+      return function () { if (cancel) cancel(); };
+    }
+  };
+
+  var GAMES = G, ORDER = ["breath", "ground", "worry", "focus", "flip", "garden", "body"], cleanup = null;
+  function drawMenu() {
+    var box = $("#games"); box.innerHTML = "";
+    ORDER.forEach(function (id, i) {
+      var g = G[id];
+      var c = h("button", { class: "gcard", type: "button", onclick: function () { Snd.click(); openGame(id); } },
+        h("span", { class: "gicon", html: '<svg viewBox="0 0 24 24" aria-hidden="true">' + g.icon + "</svg>" }),
+        h("h3", { text: g.title }), h("p", { text: g.desc }), h("span", { class: "gtag", text: g.tag }));
+      c.style.animationDelay = i * 70 + "ms";
+      box.append(c);
+    });
+  }
+  function closeGame() {
+    if (cleanup) { try { cleanup(); } catch (e) {} cleanup = null; }
+    var p = $("#gamePanel"), m = $("#gameMenu");
+    if (p) p.hidden = true; if (m) m.hidden = false;
+  }
+  function openGame(id) {
+    if ((location.hash || "") !== "#practice") location.hash = "practice";
+    route(); closeGame();
+    var g = G[id]; if (!g) return;
+    $("#gameMenu").hidden = true; $("#gamePanel").hidden = false; $("#gTitle").textContent = g.title;
+    var body = $("#gBody"); body.innerHTML = "";
+    cleanup = g.start(body);
+    window.scrollTo(0, 0);
+  }
+  $("#gBack").addEventListener("click", function () { Snd.click(); closeGame(); });
+
+  /* ---------- Boot ---------- */
+  renderQuestion(); drawMenu(); renderMethods(); renderTips(); renderPlan(); newRand(); updateHud(false); route();
+})();
+</script>
+
+</body>
+</html>
